@@ -271,3 +271,9 @@ details p{color:var(--muted);margin-top:.6rem}
   .nav__links.open{display:flex}
   .dock__wa{background:var(--red)!important}
 }
+.hist-side{display:grid;gap:2rem}
+#historia .timeline{margin-top:2rem}
+#historia .two{align-items:center}
+.photo--sq img{aspect-ratio:1/1}
+.photo figcaption{font-size:.85rem;color:var(--muted);margin-top:.6rem}
+
