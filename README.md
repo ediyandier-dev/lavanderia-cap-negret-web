@@ -7,6 +7,6 @@ Web estática (HTML + CSS + JS), móvil primero. Sin dependencias.
 - `app.js` – menú, animaciones y formulario de recogida → WhatsApp
 
 **Cambiar el WhatsApp:** edita `WHATSAPP` al inicio de `app.js`.
-**Datos pendientes:** busca `[verificar dato]` en `index.html`.
+**Animaciones:** GSAP + ScrollTrigger y Lenis, incluidos en `vendor/` (sin depender de CDNs).
 
 Publicación: GitHub Pages (Settings → Pages → Branch `main` / root).
