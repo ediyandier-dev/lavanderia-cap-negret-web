@@ -10,3 +10,6 @@ Web estática (HTML + CSS + JS), móvil primero. Sin dependencias.
 **Animaciones:** GSAP + ScrollTrigger y Lenis, incluidos en `vendor/` (sin depender de CDNs).
 
 Publicación: GitHub Pages (Settings → Pages → Branch `main` / root).
+
+## Cambiar precios de la sección Tarifas
+Abre `tarifas.js` y pon el número en `precio` (ej.: `precio: 3.5`). Mientras esté en `null`, la web enseña `[verificar dato]` y no lo suma al total.
