@@ -66,6 +66,18 @@ $$(".split").forEach(el => {
   el.innerHTML = el.textContent.trim().split(/\s+/).map((w, i) => `<span class="w"><span style="transition-delay:${i * 45}ms">${esc(w)}</span></span>`).join(" ");
 });
 
+/* ================= HERO: letras ================= */
+const heroTitle = $(".hero__title");
+// Texto accesible aunque las letras se partan (vale para <h1> o <p>)
+heroTitle.removeAttribute("aria-label");
+heroTitle.insertAdjacentHTML("afterbegin", `<span class="sr-only">${esc(heroTitle.textContent.replace(/\s+/g, " ").trim())}</span>`);
+$$(".word", heroTitle).forEach(w => {
+  w.innerHTML = [...w.textContent].map(c => `<span class="ch" aria-hidden="true">${esc(c)}</span>`).join("");
+});
+const chars = $$(".ch", heroTitle);
+const heroFx = hasGsap && !reduce;
+if (heroFx) document.documentElement.classList.add("gx");
+
 /* ================= LOADER ================= */
 const ldNum = $("#ldNum"), ldBar = $("#ldBar");
 const critical = [$("#heroImg"), ...$$(".loader__logo")];
@@ -86,6 +98,7 @@ reduce ? start() : requestAnimationFrame(tick);
 function start() {
   document.body.classList.remove("is-loading");
   requestAnimationFrame(() => document.body.classList.add("is-ready"));
+  if (heroFx) heroIntro();
   initScroll();
 }
 
@@ -172,9 +185,14 @@ if (!hasGsap || reduce || !isDesk()) steps.forEach(s => stepIO.observe(s));
 /* ================= GSAP ================= */
 function initGsap() {
   gsap.registerPlugin(ScrollTrigger);
-  // Parallax del hero
-  gsap.to("#heroImg", { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-  gsap.to(".hero__in", { y: -80, opacity: .2, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+  // Salida del hero al hacer scroll: las líneas se separan y el tambor gira
+  const heroST = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
+  gsap.to(".hero__bg", { yPercent: 9, ease: "none", scrollTrigger: heroST });
+  gsap.to(".hero__title .line:nth-child(1)", { xPercent: -14, ease: "none", scrollTrigger: heroST });
+  gsap.to(".hero__title .line:nth-child(2)", { xPercent: 10, ease: "none", scrollTrigger: heroST });
+  gsap.to(".hero__in", { y: -60, opacity: .15, ease: "none", scrollTrigger: heroST });
+  gsap.to(".porthole__btn", { rotate: 90, scale: .82, yPercent: -18, ease: "none", scrollTrigger: heroST });
+  gsap.fromTo(".porthole__cap", { autoAlpha: 1 }, { autoAlpha: 0, y: -30, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".hero", start: "top top", end: "30% top", scrub: true } });
 
   const mm = gsap.matchMedia();
   mm.add("(min-width: 901px)", () => {
@@ -193,6 +211,202 @@ function initGsap() {
   gsap.fromTo(".story__year", { xPercent: 10 }, { xPercent: -35, ease: "none", scrollTrigger: { trigger: ".story", start: "top bottom", end: "bottom top", scrub: true } });
   gsap.fromTo(".foot__giant", { xPercent: 8 }, { xPercent: -8, ease: "none", scrollTrigger: { trigger: ".foot", start: "top bottom", end: "bottom bottom", scrub: true } });
   addEventListener("load", () => ScrollTrigger.refresh());
+}
+
+
+/* =====================================================================
+   HERO INMERSIVO: apertura en ojo de buey, letras que se "escurren",
+   tambor que centrifuga y burbujas de jabón que explotan al tocarlas
+   ===================================================================== */
+const hero = $("#hero");
+let heroVisible = true;
+new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; }, { threshold: 0 }).observe(hero);
+
+function heroIntro() {
+  const curtain = $(".curtain");
+  const R = Math.hypot(innerWidth, innerHeight) / 2 + 40;
+  gsap.set(chars, { yPercent: 115, rotateX: -95, opacity: 0 });
+  gsap.set(".hero .reveal-up", { y: 30, opacity: 0 });
+  gsap.set(".porthole__btn", { scale: 0, rotate: -220 });
+  gsap.set(".porthole__cap", { opacity: 0, y: 12 });
+  gsap.set(".hero__strip > *", { y: 20, opacity: 0 });
+  gsap.set(".hero__bg", { scale: 1.35 });
+  const tl = gsap.timeline({ delay: .1 });
+  tl.to(curtain, { "--hole": R + "px", duration: 1.3, ease: "expo.inOut", onComplete: () => curtain.classList.add("is-gone") })
+    .to(".hero__bg", { scale: 1, duration: 2, ease: "expo.out" }, "-=.9")
+    .to(chars, { yPercent: 0, rotateX: 0, opacity: 1, duration: 1.1, ease: "expo.out", stagger: .028 }, "-=1.8")
+    .to(".porthole__btn", { scale: 1, rotate: 0, duration: 1.6, ease: "elastic.out(1,.6)" }, "-=1.3")
+    .to(".hero .reveal-up", { y: 0, opacity: 1, duration: 1, ease: "expo.out", stagger: .1 }, "-=1.3")
+    .to(".porthole__cap", { y: 0, opacity: 1, duration: .8, ease: "expo.out" }, "-=.9")
+    .to(".hero__strip > *", { y: 0, opacity: 1, duration: .7, ease: "expo.out", stagger: .05 }, "-=.9")
+    .add(() => { lettersOn = true; spinBoost = 22; wring(); }, "-=.6");
+}
+
+/* ---------- Letras que se escurren con el ratón (fuente variable) ---------- */
+const W_BASE = 118, W_MIN = 66;
+let mx = -9999, my = -9999, mouseIn = false, centers = [], lettersOn = !heroFx;
+const cacheCenters = () => {
+  const t = heroTitle.getBoundingClientRect();
+  centers = chars.map(c => { const r = c.getBoundingClientRect(); return [r.left + r.width / 2 - t.left, r.top + r.height / 2 - t.top]; });
+};
+const wState = chars.map(() => W_BASE);
+let waveT = -1;
+function wring() { waveT = 0; }               // ola automática (y en móvil)
+if (!reduce) {
+  addEventListener("resize", () => { chars.forEach(c => c.style.fontVariationSettings = ""); cacheCenters(); });
+  document.fonts && document.fonts.ready.then(cacheCenters);
+  setTimeout(cacheCenters, 400);
+  if (fine) {
+    hero.addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; mouseIn = true; }, { passive: true });
+    hero.addEventListener("pointerleave", () => { mouseIn = false; });
+  }
+  setInterval(() => { if (heroVisible && !mouseIn && !document.hidden) wring(); }, 6500);
+}
+function lettersFrame(dt) {
+  if (!centers.length || !lettersOn) return;
+  const t = heroTitle.getBoundingClientRect();
+  const rad = Math.max(160, t.height * .55);
+  if (waveT >= 0) waveT += dt / 1100;
+  const waveX = waveT * (t.width + 400) - 200;
+  chars.forEach((c, i) => {
+    let k = 0;
+    if (mouseIn) { const d = Math.hypot(t.left + centers[i][0] - mx, t.top + centers[i][1] - my); k = Math.max(0, 1 - d / rad); }
+    if (waveT >= 0 && waveT <= 1) k = Math.max(k, Math.max(0, 1 - Math.abs(centers[i][0] - waveX) / 170) * .85);
+    k = k * k * (3 - 2 * k);
+    const target = W_BASE - (W_BASE - W_MIN) * k;
+    wState[i] += (target - wState[i]) * .18;
+    if (Math.abs(wState[i] - target) < .05) wState[i] = target;
+    const lift = (W_BASE - wState[i]) / (W_BASE - W_MIN);
+    c.style.fontVariationSettings = `"wdth" ${wState[i].toFixed(1)}`;
+    c.style.transform = lift > .002 ? `translateY(${(-lift * 7).toFixed(2)}%) scaleY(${(1 + lift * .1).toFixed(3)})` : "";
+  });
+  if (waveT > 1) waveT = -1;
+}
+
+/* ---------- Tambor: gira, centrifuga y cambia de foto ---------- */
+const ph = $("#porthole"), phBtn = $(".porthole__btn"), drum = $(".porthole__drum"), pics = $$(".porthole__pics img"), phCap = $("#phCap");
+let drumAngle = 0, drumSpeed = 0, spinBoost = 0, picIdx = 0, hoverDrum = false, lastScrollY = scrollY, tiltX = 0, tiltY = 0, curTX = 0, curTY = 0;
+function nextPic() {
+  const prev = pics[picIdx];
+  picIdx = (picIdx + 1) % pics.length;
+  prev.classList.remove("is-on"); prev.classList.add("is-out");
+  setTimeout(() => prev.classList.remove("is-out"), 1200);
+  pics[picIdx].classList.add("is-on");
+  phCap.textContent = pics[picIdx].dataset.cap;
+}
+phBtn.addEventListener("click", e => {
+  spinBoost = 55; ph.classList.add("is-spin");
+  setTimeout(() => { nextPic(); ph.classList.remove("is-spin"); }, reduce ? 0 : 650);
+  const r = phBtn.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2, 14, r.width * .32);
+});
+phBtn.addEventListener("pointerenter", () => hoverDrum = true);
+phBtn.addEventListener("pointerleave", () => { hoverDrum = false; tiltX = tiltY = 0; });
+if (fine && !reduce) phBtn.addEventListener("pointermove", e => {
+  const r = phBtn.getBoundingClientRect();
+  tiltY = ((e.clientX - r.left) / r.width - .5) * 22; tiltX = -((e.clientY - r.top) / r.height - .5) * 22;
+});
+let autoPic = setInterval(() => { if (heroVisible && !document.hidden && !hoverDrum) nextPic(); }, 4200);
+if (reduce) clearInterval(autoPic);
+function drumFrame(dt) {
+  const sv = Math.min(40, Math.abs(scrollY - lastScrollY) * .6); lastScrollY = scrollY;
+  const target = 2.2 + (hoverDrum ? 9 : 0) + sv + spinBoost;
+  drumSpeed += (target - drumSpeed) * .06;
+  spinBoost *= .965;
+  drumAngle = (drumAngle + drumSpeed * dt * .06) % 360;
+  drum.style.transform = `rotate(${drumAngle.toFixed(2)}deg)`;
+  if (fine) { curTX += (tiltX - curTX) * .1; curTY += (tiltY - curTY) * .1;
+    ph.style.transform = `perspective(1000px) rotateX(${curTX.toFixed(2)}deg) rotateY(${curTY.toFixed(2)}deg)`; }
+}
+
+/* ---------- Parallax del fondo con el ratón ---------- */
+const bgX = heroFx && fine ? gsap.quickTo(".hero__bg", "x", { duration: 1.2, ease: "power3.out" }) : null;
+const bgY = heroFx && fine ? gsap.quickTo(".hero__bg", "y", { duration: 1.2, ease: "power3.out" }) : null;
+if (bgX) {
+  hero.addEventListener("pointermove", e => { bgX(-(e.clientX / innerWidth - .5) * 30); bgY(-(e.clientY / innerHeight - .5) * 20); }, { passive: true });
+  hero.addEventListener("pointerleave", () => { bgX(0); bgY(0); });
+}
+
+/* ---------- Burbujas de jabón (canvas) ---------- */
+const cv = $("#bubbles"), ctx = cv.getContext("2d");
+let cw = 0, ch = 0, dpr = 1, bubbles = [], pops = [];
+const sprite = document.createElement("canvas");
+(function makeSprite() {
+  const S = 128; sprite.width = sprite.height = S; const g = sprite.getContext("2d");
+  const r = S / 2 - 2;
+  let gr = g.createRadialGradient(S / 2, S / 2, r * .55, S / 2, S / 2, r);
+  gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.75, "rgba(255,235,240,.10)"); gr.addColorStop(.93, "rgba(255,255,255,.45)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.beginPath(); g.arc(S / 2, S / 2, r, 0, 7); g.fill();
+  // brillo iridiscente
+  g.globalCompositeOperation = "lighter";
+  [["rgba(255,120,160,.22)", -.5], ["rgba(120,220,255,.18)", 2.2], ["rgba(255,240,150,.14)", 3.6]].forEach(([c, a]) => {
+    g.strokeStyle = c; g.lineWidth = 5; g.beginPath(); g.arc(S / 2, S / 2, r - 5, a, a + 1.4); g.stroke();
+  });
+  g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.ellipse(S * .34, S * .3, r * .2, r * .09, -.7, 0, 7); g.fill();
+  g.fillStyle = "rgba(255,255,255,.5)"; g.beginPath(); g.arc(S * .7, S * .72, r * .05, 0, 7); g.fill();
+})();
+function sizeCanvas() {
+  dpr = Math.min(2, devicePixelRatio || 1);
+  cw = hero.clientWidth; ch = hero.clientHeight;
+  cv.width = cw * dpr; cv.height = ch * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const maxBubbles = () => innerWidth < 700 ? 14 : 30;
+function newBubble(x, y, r) {
+  r = r || 8 + Math.random() * Math.random() * 46;
+  return { x: x ?? Math.random() * cw, y: y ?? ch + r + Math.random() * ch * .5, r, vy: -(.25 + Math.random() * .55) * (1 + 18 / r), ph: Math.random() * 6.28, wob: .4 + Math.random() * .8, a: 0 };
+}
+function pop(b) {
+  pops.push({ x: b.x, y: b.y, r: b.r, t: 0, drops: Array.from({ length: 7 }, (_, i) => { const a = i / 7 * 6.28 + Math.random() * .5; return [Math.cos(a), Math.sin(a), .6 + Math.random() * .6]; }) });
+}
+function burst(x, y, n = 6, spread = 30) {
+  const r = cv.getBoundingClientRect();
+  for (let i = 0; i < n; i++) bubbles.push(Object.assign(newBubble(x - r.left + (Math.random() - .5) * spread * 2, y - r.top + (Math.random() - .5) * spread, 6 + Math.random() * 22), { a: .2 }));
+}
+function bubblesFrame(dt) {
+  ctx.clearRect(0, 0, cw, ch);
+  while (bubbles.length < maxBubbles()) bubbles.push(newBubble());
+  const r = cv.getBoundingClientRect(), lx = mx - r.left, ly = my - r.top;
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i];
+    b.ph += dt * .002 * b.wob; b.y += b.vy * dt * .06; b.x += Math.sin(b.ph) * .35;
+    b.a = Math.min(1, b.a + dt * .002);
+    if (mouseIn && Math.hypot(b.x - lx, b.y - ly) < b.r + 6) { pop(b); bubbles.splice(i, 1); continue; }
+    if (b.y < -b.r * 2) { bubbles.splice(i, 1); continue; }
+    const s = 1 + Math.sin(b.ph * 2) * .04;
+    ctx.globalAlpha = b.a * .9;
+    ctx.drawImage(sprite, b.x - b.r * s, b.y - b.r / s, b.r * 2 * s, b.r * 2 / s);
+  }
+  ctx.globalAlpha = 1;
+  for (let i = pops.length - 1; i >= 0; i--) {
+    const p = pops[i]; p.t += dt / 320;
+    if (p.t >= 1) { pops.splice(i, 1); continue; }
+    const e = 1 - Math.pow(1 - p.t, 3);
+    ctx.strokeStyle = `rgba(255,255,255,${(1 - p.t) * .7})`; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + e * .5), 0, 7); ctx.stroke();
+    ctx.fillStyle = `rgba(255,255,255,${(1 - p.t) * .9})`;
+    p.drops.forEach(([dx, dy, sp]) => { ctx.beginPath(); ctx.arc(p.x + dx * p.r * (1 + e * 1.3 * sp), p.y + dy * p.r * (1 + e * 1.3 * sp) + e * e * 14, 1.8 * (1 - p.t) + .4, 0, 7); ctx.fill(); });
+  }
+}
+// Toque / clic: explota las burbujas tocadas y suelta nuevas
+hero.addEventListener("pointerdown", e => {
+  if (reduce || e.target.closest("a,button")) return;
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  let hit = false;
+  for (let i = bubbles.length - 1; i >= 0; i--) { const b = bubbles[i]; if (Math.hypot(b.x - x, b.y - y) < b.r + 18) { pop(b); bubbles.splice(i, 1); hit = true; } }
+  burst(e.clientX, e.clientY, hit ? 3 : 6, 24);
+}, { passive: true });
+
+/* ---------- Bucle único ---------- */
+if (!reduce) {
+  sizeCanvas(); addEventListener("resize", sizeCanvas);
+  for (let i = 0; i < maxBubbles(); i++) { const b = newBubble(); b.y = Math.random() * ch; bubbles.push(b); }
+  let last = performance.now();
+  const loopHero = now => {
+    const dt = Math.min(50, now - last); last = now;
+    if (heroVisible && !document.hidden) { lettersFrame(dt); drumFrame(dt); bubblesFrame(dt); }
+    requestAnimationFrame(loopHero);
+  };
+  requestAnimationFrame(loopHero);
 }
 
 /* ================= CURSOR + MAGNÉTICOS + TILT ================= */

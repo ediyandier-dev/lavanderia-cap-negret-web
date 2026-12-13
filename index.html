@@ -333,11 +333,40 @@
 <main id="top">
 
 <!-- HERO -->
-<section class="hero">
+<section class="hero" id="hero">
   <div class="hero__bg"><img src="img/equipo-lavanderia.jpg" alt="Equipo de Lavanderías Cap Negret en la lavandería industrial de La Nucía" id="heroImg" fetchpriority="high"></div>
   <div class="hero__shade"></div>
+  <canvas class="hero__bubbles" id="bubbles" aria-hidden="true"></canvas>
+
+  <!-- OJO DE BUEY: el tambor de la lavadora -->
+  <div class="porthole" id="porthole">
+    <button class="porthole__btn" type="button" aria-label="Centrifugar: ver otra foto de Cap Negret">
+      <svg class="porthole__ring" viewBox="0 0 400 400" aria-hidden="true">
+        <defs><path id="ringPath" d="M200,200 m-176,0 a176,176 0 1,1 352,0 a176,176 0 1,1 -352,0"/></defs>
+        <text><textPath href="#ringPath">DESDE 1983 · LAVANDERÍAS CAP NEGRET · ¡SI SE LAVA, LO LAVAMOS! · </textPath></text>
+      </svg>
+      <span class="porthole__frame">
+        <span class="porthole__bolts" aria-hidden="true"></span>
+        <span class="porthole__glass">
+          <span class="porthole__pics">
+            <img src="img/lavadoras-industriales-sm.jpg" alt="" class="is-on" data-cap="Lavadoras industriales · La Nucía">
+            <img src="img/secadoras-girbau-sm.jpg" alt="" data-cap="Secado industrial">
+            <img src="img/planchado-industrial-sm.jpg" alt="" data-cap="Planchado industrial">
+            <img src="img/doblado-sabanas-sm.jpg" alt="" data-cap="Doblado de sábanas">
+            <img src="img/tienda-altea-sm.jpg" alt="" data-cap="Tintorería en Altea">
+            <img src="img/tienda-albir-sm.jpg" alt="" data-cap="Tintorería en El Albir">
+          </span>
+          <span class="porthole__drum" aria-hidden="true"><i></i><i></i><i></i></span>
+          <svg class="porthole__water" viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C100,10 200,70 300,40 C400,10 500,70 600,40 C700,10 800,70 800,40 L800,120 L0,120 Z"/><path d="M0,55 C120,30 230,80 400,55 C570,30 680,80 800,55 L800,120 L0,120 Z"/></svg>
+          <span class="porthole__shine" aria-hidden="true"></span>
+        </span>
+      </span>
+    </button>
+    <p class="porthole__cap" aria-live="polite"><b id="phCap">Lavadoras industriales · La Nucía</b><small>Toca el tambor para centrifugar</small></p>
+  </div>
+
   <div class="wrap hero__in">
-    <h1 class="hero__kicker reveal-up">Lavandería y tintorería en Altea, l'Albir y La Nucía · Desde 1983</h1>
+    <h1 class="hero__kicker reveal-up"><span class="dot" aria-hidden="true"></span>Lavandería y tintorería en Altea, l'Albir y La Nucía · Desde 1983</h1>
     <p class="hero__title">
       <span class="line"><span class="word">¡Si</span> <span class="word">se</span> <span class="word">lava,</span></span>
       <span class="line"><span class="word word--red">lo</span> <span class="word word--red">lavamos!</span></span>
@@ -348,12 +377,9 @@
       <a href="#industrial" class="btn btn--glass magnetic"><span>Descubrir servicios</span></a>
     </div>
   </div>
-  <a href="#cifras" class="badge-spin" aria-label="Bajar">
-    <svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#circ">DESDE 1983 · LAVANDERÍAS · CAP NEGRET · </textPath></text></svg>
-    <span class="badge-spin__arrow">↓</span>
-  </a>
   <div class="hero__strip wrap">
     <span>🏨 Hoteles</span><span>🍽️ Restaurantes</span><span>🏠 Apartamentos</span><span>🏕️ Campings</span><span>🧖 Spas</span><span>💇 Peluquerías</span><span>👗 Particulares</span>
+    <a href="#cifras" class="hero__scroll" aria-label="Bajar a las cifras"><i></i>Desliza</a>
   </div>
 </section>
 
