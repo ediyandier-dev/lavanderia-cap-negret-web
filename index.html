@@ -19,6 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/equipo-lavanderia.jpg">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="tarifas.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"DryCleaningOrLaundry","name":"Lavanderías Cap Negret","legalName":"Lavanderías Cap Negret SL","foundingDate":"1983","slogan":"¡Si se lava, lo lavamos!","email":"administracion@lavanderiacapnegret.com","telephone":"+34966896545","areaServed":["La Nucía","Altea","El Albir","l'Alfàs del Pi","Calpe"],"address":{"@type":"PostalAddress","streetAddress":"Pol. Ind. l'Alberca, 30","postalCode":"03530","addressLocality":"La Nucía","addressRegion":"Alicante","addressCountry":"ES"},"sameAs":["https://www.facebook.com/lavanderiacapnegret","https://www.instagram.com/cap_negret/"]}
 </script>
@@ -48,6 +49,7 @@
       <a href="#industrial"><em>01</em>Lavandería industrial</a>
       <a href="#galeria"><em>02</em>Dentro de Cap Negret</a>
       <a href="#tintoreria"><em>03</em>Tintorería</a>
+      <a href="#tarifas"><em>€</em>Tarifas</a>
       <a href="#historia"><em>04</em>Historia</a>
       <a href="#centros"><em>05</em>Dónde estamos</a>
       <a href="#blog"><em>06</em>Blog</a>
@@ -214,6 +216,81 @@
   </div>
 </section>
 
+<!-- TARIFAS -->
+<section class="prices" id="tarifas">
+  <div class="prices__glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="sec-head sec-head--center">
+      <p class="kicker">Tarifas</p>
+      <h2 class="h2 split">Lo que cuesta, claro y sin letra pequeña</h2>
+      <p class="lead">Elige quién eres, monta tu encargo y te lo dejamos listo para enviar. Sin compromiso.</p>
+    </header>
+
+    <div class="pr-switch" role="tablist" aria-label="Tipo de tarifa">
+      <i class="pr-switch__pill" aria-hidden="true"></i>
+      <button role="tab" id="prTabP" aria-controls="prPanelP" aria-selected="true" data-mode="p"><span>👗</span> Particulares</button>
+      <button role="tab" id="prTabE" aria-controls="prPanelE" aria-selected="false" data-mode="e" tabindex="-1"><span>🏨</span> Empresas</button>
+    </div>
+
+    <div class="pr-layout">
+      <!-- PARTICULARES -->
+      <div class="pr-panel is-on" id="prPanelP" role="tabpanel" aria-labelledby="prTabP">
+        <div class="pr-cats" id="prCats" role="group" aria-label="Filtrar por tipo de servicio"></div>
+        <ul class="pr-list" id="prList"></ul>
+        <p class="pr-note">Precios en tienda de Altea y El Albir. IVA incluido [verificar dato]. Prendas especiales (piel, novia, alta costura) con presupuesto en tienda.</p>
+      </div>
+
+      <!-- EMPRESAS -->
+      <div class="pr-panel" id="prPanelE" role="tabpanel" aria-labelledby="prTabE" hidden>
+        <div class="pr-biz">
+          <div class="pr-step">
+            <p class="pr-step__n">1 · Tu negocio</p>
+            <div class="pr-sectors" id="prSectors" role="radiogroup" aria-label="Tipo de negocio"></div>
+          </div>
+          <div class="pr-step">
+            <p class="pr-step__n">2 · Tamaño</p>
+            <div class="pr-range">
+              <label for="prSize" id="prSizeLabel">Habitaciones</label>
+              <output id="prSizeOut" for="prSize">40</output>
+              <input type="range" id="prSize" min="5" max="300" step="5" value="40">
+            </div>
+          </div>
+          <div class="pr-step">
+            <p class="pr-step__n">3 · ¿Cada cuánto?</p>
+            <div class="pr-chips" id="prFreq" role="radiogroup" aria-label="Frecuencia de recogida"></div>
+          </div>
+          <div class="pr-step">
+            <p class="pr-step__n">4 · Añade lo que necesites</p>
+            <div class="pr-extras" id="prExtras"></div>
+          </div>
+        </div>
+        <ul class="pr-always">
+          <li>✓ Presupuesto sin compromiso</li>
+          <li>✓ Tarifa a medida de tu negocio</li>
+          <li>✓ Reparto el día y a la hora acordados</li>
+          <li>✓ Trato directo con la lavandería</li>
+        </ul>
+      </div>
+
+      <!-- TICKET -->
+      <aside class="ticket" aria-live="polite">
+        <div class="ticket__top">
+          <img src="logo.svg" alt="" width="40" height="43">
+          <div><b>Cap Negret</b><small id="tkKind">Ticket de tintorería</small></div>
+          <span class="ticket__no" id="tkNo">Nº 1983</span>
+        </div>
+        <ul class="ticket__lines" id="tkLines"></ul>
+        <label class="ticket__opt" id="tkPickup"><input type="checkbox" id="tkPickupIn"><span>🚐 Recogida y entrega a domicilio</span></label>
+        <div class="ticket__total"><span id="tkTotalLabel">Total estimado</span><b id="tkTotal">0,00 €</b></div>
+        <p class="ticket__hint" id="tkHint">Añade prendas con el botón +</p>
+        <button class="btn ticket__cta magnetic" id="tkSend" type="button"><span id="tkSendTxt">Enviar mi encargo →</span></button>
+        <a href="#contacto" id="toContact" hidden tabindex="-1">Contacto</a>
+      </aside>
+      <button type="button" class="pr-mini" id="prMini"><span id="prMiniTxt">🧾 0 prendas en tu ticket</span><b>Ver ticket ↓</b></button>
+    </div>
+  </div>
+</section>
+
 <!-- HISTORIA -->
 <section class="story" id="historia">
   <div class="story__year" aria-hidden="true">1983</div>
@@ -349,6 +426,7 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
+<script src="tarifas.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
