@@ -315,7 +315,9 @@ body.is-ready .reveal-up{opacity:1;transform:none}
 
 /* ---------- Pie ---------- */
 .foot{background:var(--ink);color:rgba(255,255,255,.72);padding:5rem 0 1.5rem;overflow:hidden}
-.foot__grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:2rem}
+.foot__grid{display:grid;grid-template-columns:1.2fr 1.7fr 1fr 1fr;gap:2rem}
+.foot__addr{font-style:normal;margin-bottom:.8rem;line-height:1.5}
+.foot__addr b{color:#fff}
 .foot__logo{background:#fff;border-radius:50%;padding:6px;margin-bottom:1rem}
 .foot h4{color:#fff;margin-bottom:.7rem}
 .foot a{color:#fff;text-decoration:none}

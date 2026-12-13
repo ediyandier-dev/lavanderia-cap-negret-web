@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ediyandier-dev.github.io/lavanderia-cap-negret-web/sitemap.xml
