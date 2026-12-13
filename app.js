@@ -68,6 +68,9 @@ $$(".split").forEach(el => {
 
 /* ================= HERO: letras ================= */
 const heroTitle = $(".hero__title");
+// Texto accesible aunque las letras se partan (vale para <h1> o <p>)
+heroTitle.removeAttribute("aria-label");
+heroTitle.insertAdjacentHTML("afterbegin", `<span class="sr-only">${esc(heroTitle.textContent.replace(/\s+/g, " ").trim())}</span>`);
 $$(".word", heroTitle).forEach(w => {
   w.innerHTML = [...w.textContent].map(c => `<span class="ch" aria-hidden="true">${esc(c)}</span>`).join("");
 });
