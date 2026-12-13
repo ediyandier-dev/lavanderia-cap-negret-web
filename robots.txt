@@ -1,4 +1,6 @@
 User-agent: *
-Allow: /
+Disallow: /
 
-Sitemap: https://ediyandier-dev.github.io/lavanderia-cap-negret-web/sitemap.xml
+# Web de prueba. Al publicar en el dominio oficial, cambiar a:
+# Allow: /
+# Sitemap: https://lavanderiacapnegret.com/sitemap.xml
