@@ -23,7 +23,7 @@ const REVIEWS = [
   ["No he conocido calidad y servicio como en esta empresa.", "Juan Francisco Meseguer"],
 ];
 const PLACES = [
-  { name: "La Nucía", tag: "Central · Lavandería industrial", addr: "Pol. Ind. l'Alberca, 30<br>03530 La Nucía, Alicante", hours: "8:30 – 17:30", tel: "966 89 65 45", img: "img/nave-flota-la-nucia.jpg", q: "Lavanderias Cap Negret, Pol. Ind. l'Alberca 30, La Nucía" },
+  { name: "La Nucía", tag: "Central · Lavandería industrial", addr: "Pol. Ind. l'Alberca, 30<br>03530 La Nucía, Alicante", hours: "L – V: 8:30 – 17:30", tel: "966 89 65 45", img: "img/nave-flota-la-nucia.jpg", q: "Lavanderias Cap Negret, Pol. Ind. l'Alberca 30, La Nucía" },
   { name: "Altea", tag: "Lavandería y tintorería", addr: "Partida Cap Negret, 8<br>03590 Altea, Alicante", hours: "L – V: 9:00 – 16:00<br>Sábados: 9:00 – 14:00", tel: "965 84 28 75", img: "img/tienda-altea.jpg", q: "Lavandería Cap Negret, Partida Cap Negret 8, Altea" },
   { name: "El Albir", tag: "Lavandería y tintorería", addr: "Av. de l'Albir, 6<br>03581 L'Albir, Alicante", hours: "L – V: 9:00 – 16:00<br>Sábados: 9:00 – 14:00", tel: "966 86 59 64", img: "img/tienda-albir.jpg", q: "Lavandería Cap Negret, Avinguda de l'Albir 6, L'Albir" },
 ];
